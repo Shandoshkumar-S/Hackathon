@@ -1,0 +1,1671 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TeamMate AI Assistant TMRC Prototype</title>
+  <style>
+    :root {
+      --blue: #0078d4;
+      --blue-dark: #005a9e;
+      --blue-soft: #e7f2fb;
+      --line: #d8d8d8;
+      --line-dark: #bdbdbd;
+      --text: #242424;
+      --muted: #6b6b6b;
+      --topbar: #f3f3f3;
+      --nav: #1f1f1f;
+      --panel: #ffffff;
+      --orange: #f59b00;
+      --red: #ef3b3a;
+      --green: #42a95b;
+      --shadow: 0 4px 22px rgba(0, 0, 0, 0.22);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #fff;
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      height: 100vh;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .topbar {
+      height: 54px;
+      background: var(--topbar);
+      border-bottom: 1px solid #d0d0d0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 18px 0 20px;
+      white-space: nowrap;
+    }
+
+    .hamburger {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      position: relative;
+      cursor: pointer;
+      margin-right: 22px;
+    }
+
+    .hamburger span,
+    .hamburger::before,
+    .hamburger::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      width: 20px;
+      height: 2px;
+      background: #151515;
+      border-radius: 2px;
+    }
+
+    .hamburger span {
+      top: 13px;
+    }
+
+    .hamburger::before {
+      top: 7px;
+    }
+
+    .hamburger::after {
+      top: 19px;
+    }
+
+    .divider {
+      height: 28px;
+      width: 1px;
+      background: #dadada;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 130px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: url("assets/wolters-kluwer-logo.png") center / contain no-repeat;
+      flex: 0 0 28px;
+    }
+
+    .project-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      color: #333;
+    }
+
+    .briefcase {
+      width: 18px;
+      height: 15px;
+      border-radius: 2px;
+      background: #7a4a3a;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .briefcase::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: -5px;
+      width: 8px;
+      height: 5px;
+      border: 2px solid #7a4a3a;
+      border-bottom: 0;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .project-title span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      background: #d88900;
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #444;
+      font-size: 13px;
+    }
+
+    .avatar {
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .nav {
+      height: 32px;
+      background: var(--nav);
+      color: #fff;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .back {
+      width: 38px;
+      border: 0;
+      color: #fff;
+      background: #333;
+      font-size: 27px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .tab {
+      border: 0;
+      color: #fff;
+      background: transparent;
+      padding: 0 22px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--blue);
+    }
+
+    .workspace {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .main {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: filter 0.18s ease;
+    }
+
+    .app.panel-open .main {
+      filter: grayscale(0.1);
+    }
+
+    .toolbar {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--line-dark);
+      background: #fff;
+      color: #232323;
+      font-size: 13px;
+    }
+
+    .tool {
+      min-width: 126px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 8px;
+      border-right: 1px solid #e5e5e5;
+    }
+
+    .tool.wide {
+      min-width: 196px;
+    }
+
+    .tool.compact {
+      min-width: 80px;
+      justify-content: center;
+    }
+
+    .chevron {
+      border: solid #333;
+      border-width: 0 2px 2px 0;
+      display: inline-block;
+      padding: 4px;
+      transform: rotate(45deg);
+      margin-left: auto;
+    }
+
+    .assistant-launch {
+      margin-left: auto;
+      margin-right: 8px;
+      border: 1px solid #444;
+      background: #fff;
+      color: var(--blue);
+      height: 26px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .ai-sparkle {
+      width: 18px;
+      height: 18px;
+      position: relative;
+      display: inline-block;
+      flex: 0 0 18px;
+      color: var(--blue);
+    }
+
+    .ai-sparkle::before,
+    .ai-sparkle::after {
+      content: "";
+      position: absolute;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+
+    .ai-sparkle::before {
+      width: 9px;
+      height: 9px;
+      left: 1px;
+      top: 5px;
+      border: 1.5px solid currentColor;
+    }
+
+    .ai-sparkle::after {
+      width: 5px;
+      height: 5px;
+      right: 1px;
+      top: 1px;
+      border: 1.5px solid var(--blue);
+    }
+
+    .assistant-launch .ai-sparkle {
+      color: #2c2c2c;
+    }
+
+    .card-links .ai-sparkle {
+      width: 16px;
+      height: 16px;
+      flex-basis: 16px;
+    }
+
+    .card-links .ai-sparkle::before {
+      width: 8px;
+      height: 8px;
+      top: 5px;
+    }
+
+    .card-links .ai-sparkle::after {
+      width: 4px;
+      height: 4px;
+    }
+
+    .mini-link {
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 10px;
+      font-size: 12px;
+      height: 100%;
+      border-left: 1px solid #ededed;
+    }
+
+    .save-btn {
+      height: 100%;
+      border: 0;
+      color: #fff;
+      background: var(--blue);
+      padding: 0 18px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .grid-wrap {
+      height: calc(100% - 32px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    table.project-grid {
+      width: 1600px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+    }
+
+    .project-grid th,
+    .project-grid td {
+      height: 32px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background: #fff;
+    }
+
+    .project-grid th {
+      height: 34px;
+      font-weight: 600;
+      color: #444;
+      background: #fafafa;
+    }
+
+    .project-grid .title-col {
+      width: 258px;
+    }
+
+    .project-grid .small-col {
+      width: 124px;
+    }
+
+    .project-grid .medium-col {
+      width: 141px;
+    }
+
+    .tree-cell {
+      padding: 0 10px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: 32px;
+    }
+
+    .row-selected td,
+    .row-selected .tree-cell {
+      background: #dcecf5;
+    }
+
+    .row-focus td {
+      background: #eaf5fb;
+    }
+
+    .caret {
+      width: 8px;
+      height: 8px;
+      border: solid #1b1b1b;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      flex: 0 0 auto;
+    }
+
+    .caret.right {
+      transform: rotate(-45deg);
+    }
+
+    .folder {
+      width: 16px;
+      height: 12px;
+      background: #f49a00;
+      border-radius: 2px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .folder::before {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 4px;
+      left: 1px;
+      top: -4px;
+      border-radius: 2px 2px 0 0;
+      background: #f49a00;
+    }
+
+    .traffic {
+      width: 18px;
+      height: 18px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .traffic::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 1px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 16px solid #ff8c00;
+    }
+
+    .traffic::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 10px;
+      width: 16px;
+      height: 2px;
+      background: #fff;
+      box-shadow: 0 4px 0 #fff;
+    }
+
+    .shield {
+      width: 16px;
+      height: 18px;
+      border-radius: 8px 8px 7px 7px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      line-height: 1;
+      flex: 0 0 auto;
+      clip-path: polygon(50% 0, 88% 13%, 88% 58%, 50% 100%, 12% 58%, 12% 13%);
+    }
+
+    .shield.red {
+      background: var(--red);
+    }
+
+    .shield.green {
+      background: var(--green);
+    }
+
+    .risk-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      position: relative;
+      flex: 0 0 16px;
+      background: var(--red);
+      clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+      transform: translateY(1px);
+    }
+
+    .risk-icon::before,
+    .risk-icon::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 7px;
+      width: 8px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      transform-origin: center;
+    }
+
+    .risk-icon::after {
+      transform: rotate(-45deg);
+    }
+
+    .triangle-drop {
+      width: 0;
+      height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 16px solid #69afd8;
+      margin-left: auto;
+      flex: 0 0 auto;
+    }
+
+    .state-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px 0 18px;
+      height: 32px;
+    }
+
+    .state-cell .triangle-drop {
+      margin-left: 0;
+      border-left-width: 10px;
+      border-right-width: 10px;
+      border-top-width: 17px;
+    }
+
+    .calendar {
+      width: 17px;
+      height: 17px;
+      border: 2px solid #aaa;
+      border-radius: 2px;
+      margin-left: auto;
+      margin-right: 16px;
+      position: relative;
+    }
+
+    .calendar::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #aaa;
+    }
+
+    .calendar::after {
+      content: "";
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      left: 4px;
+      top: 8px;
+      background: #aaa;
+      box-shadow: 5px 0 0 #aaa, 0 5px 0 #aaa, 5px 5px 0 #aaa;
+    }
+
+    .people {
+      width: 24px;
+      height: 18px;
+      margin-left: auto;
+      margin-right: 16px;
+      position: relative;
+      opacity: 0.42;
+    }
+
+    .people::before,
+    .people::after {
+      content: "";
+      position: absolute;
+      border: 2px solid #777;
+      border-radius: 50%;
+      width: 6px;
+      height: 6px;
+      top: 1px;
+    }
+
+    .people::before {
+      left: 5px;
+    }
+
+    .people::after {
+      left: 12px;
+    }
+
+    .people span::before,
+    .people span::after {
+      content: "";
+      position: absolute;
+      border: 2px solid #777;
+      border-top: 0;
+      border-radius: 0 0 8px 8px;
+      width: 8px;
+      height: 5px;
+      top: 10px;
+    }
+
+    .people span::before {
+      left: 2px;
+    }
+
+    .people span::after {
+      left: 10px;
+    }
+
+    .mask {
+      position: absolute;
+      inset: 0 0 0 0;
+      background: rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .app.panel-open .mask {
+      opacity: 1;
+    }
+
+    .assistant-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(636px, 100vw);
+      height: 100%;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      transform: translateX(102%);
+      transition: transform 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+
+    .app.panel-open .assistant-panel {
+      transform: translateX(0);
+    }
+
+    .panel-header {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 10px;
+      border-bottom: 0;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .close-panel {
+      border: 0;
+      background: transparent;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .close-panel::before,
+    .close-panel::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 14px;
+      width: 17px;
+      height: 2px;
+      background: #222;
+    }
+
+    .close-panel::before {
+      transform: rotate(45deg);
+    }
+
+    .close-panel::after {
+      transform: rotate(-45deg);
+    }
+
+    .panel-body {
+      padding: 0 14px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .assistant-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .heading-block {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .heading-block h1 {
+      font-size: 16px;
+      margin: 0 0 7px;
+      font-weight: 700;
+    }
+
+    .generated {
+      color: #9b9b9b;
+      font-size: 11px;
+      letter-spacing: 0.1px;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--blue);
+      font-size: 12px;
+      padding-top: 4px;
+    }
+
+    .panel-action {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .refresh-icon {
+      width: 19px;
+      height: 19px;
+      stroke: var(--blue);
+      stroke-width: 2.1;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 19px;
+    }
+
+    .download-icon {
+      width: 19px;
+      height: 20px;
+      border-bottom: 2px solid var(--blue);
+      position: relative;
+    }
+
+    .download-icon::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 0;
+      width: 2px;
+      height: 13px;
+      background: var(--blue);
+    }
+
+    .download-icon::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--blue);
+      border-bottom: 2px solid var(--blue);
+      transform: rotate(45deg);
+    }
+
+    .source-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 16px;
+      position: relative;
+    }
+
+    .source-bar label {
+      font-weight: 600;
+      font-size: 12px;
+      color: #444;
+    }
+
+    .select-shell {
+      position: relative;
+      width: 184px;
+    }
+
+    .source-button {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--blue);
+      background: #fff;
+      text-align: left;
+      padding: 0 38px 0 15px;
+      cursor: pointer;
+      color: #232323;
+      position: relative;
+    }
+
+    .source-button #sourceValue {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .source-button .chevron {
+      position: absolute;
+      right: 15px;
+      top: 12px;
+      transform: rotate(-135deg);
+    }
+
+    .source-button[aria-expanded="true"] .chevron {
+      top: 15px;
+      transform: rotate(45deg);
+    }
+
+    .menu {
+      position: absolute;
+      left: 0;
+      top: 38px;
+      width: 160px;
+      background: #fff;
+      box-shadow: 0 3px 15px rgba(0, 0, 0, 0.28);
+      border-radius: 2px;
+      overflow: hidden;
+      z-index: 12;
+      display: none;
+    }
+
+    .menu.open {
+      display: block;
+    }
+
+    .menu button {
+      border: 0;
+      width: 100%;
+      min-height: 31px;
+      padding: 7px 14px;
+      background: #fff;
+      color: #444;
+      display: block;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .menu button:hover,
+    .menu button.active {
+      background: #e6e6e6;
+    }
+
+    .result-count {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+      min-height: 148px;
+      padding: 12px 14px 13px 14px;
+      position: relative;
+    }
+
+    .card.added {
+      border-color: #97c7e5;
+      box-shadow: inset 3px 0 0 var(--blue);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding-right: 64px;
+    }
+
+    .risk-title {
+      font-weight: 700;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      max-width: 100%;
+    }
+
+    .add-btn {
+      position: absolute;
+      right: 14px;
+      top: 12px;
+      height: 26px;
+      border: 1px solid var(--blue);
+      color: var(--blue);
+      background: #fff;
+      padding: 0 12px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 59px;
+    }
+
+    .add-btn.added {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .description {
+      margin: 13px 72px 18px 42px;
+      color: #444;
+      line-height: 1.32;
+      font-size: 13px;
+    }
+
+    .source-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: 42px;
+      color: #4a4a4a;
+      font-size: 13px;
+    }
+
+    .source-icon {
+      width: 18px;
+      height: 18px;
+      border: 1.8px solid #444;
+      border-radius: 3px 3px 6px 6px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .source-icon::before,
+    .source-icon::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      width: 5px;
+      height: 7px;
+      border: 1.5px solid #444;
+      border-top: 0;
+      border-radius: 0 0 4px 4px;
+      background: #fff;
+    }
+
+    .source-icon::before {
+      left: -4px;
+    }
+
+    .source-icon::after {
+      right: -4px;
+    }
+
+    .card-links {
+      display: flex;
+      align-items: center;
+      margin-left: 42px;
+      margin-top: 13px;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .card-links button {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .link-divider {
+      width: 1px;
+      height: 19px;
+      background: #e2e2e2;
+    }
+
+    .rationale {
+      display: none;
+      margin: 13px 0 0 42px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--blue);
+      background: #f4f9fd;
+      color: #3f3f3f;
+      line-height: 1.35;
+      font-size: 12px;
+    }
+
+    .rationale.open {
+      display: block;
+    }
+
+    .empty-state {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 26px;
+      text-align: center;
+      color: var(--muted);
+      background: #fff;
+    }
+
+    .toast {
+      position: absolute;
+      right: 660px;
+      bottom: 22px;
+      background: #222;
+      color: #fff;
+      padding: 10px 13px;
+      border-radius: 3px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 8;
+      pointer-events: none;
+      max-width: 340px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .details-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.3);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 24px;
+    }
+
+    .details-modal.open {
+      display: flex;
+    }
+
+    .dialog {
+      width: min(620px, 100%);
+      max-height: min(620px, 92vh);
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .dialog-header {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .dialog-body {
+      padding: 15px 18px 18px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    .detail-block {
+      margin-bottom: 16px;
+    }
+
+    .detail-block h3 {
+      margin: 0 0 5px;
+      font-size: 13px;
+      color: #444;
+    }
+
+    .detail-block p {
+      margin: 0;
+      color: #444;
+    }
+
+    .control-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #444;
+    }
+
+    .control-list li {
+      margin-bottom: 7px;
+    }
+
+    @media (max-width: 900px) {
+      .top-actions,
+      .mini-link,
+      .save-btn {
+        display: none;
+      }
+
+      .tool.hide-small {
+        display: none;
+      }
+
+      .assistant-panel {
+        width: 100vw;
+      }
+
+      .source-bar {
+        flex-wrap: wrap;
+      }
+
+      .select-shell {
+        flex: 0 0 184px;
+      }
+
+      .toast {
+        right: 20px;
+        left: 20px;
+        max-width: none;
+      }
+
+      .description {
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app panel-open" id="app">
+    <div class="topbar">
+      <button class="hamburger" aria-label="Open navigation"><span></span></button>
+      <div class="divider"></div>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <strong>TeamMate</strong>
+      </div>
+      <div class="divider"></div>
+      <div class="project-title">
+        <span class="briefcase" aria-hidden="true"></span>
+        <span>01: Arabic - Translations.com - Project</span>
+        <span class="status-pill">Open</span>
+      </div>
+      <div class="top-actions" aria-label="Global actions">
+        <span>Notifications (164)</span>
+        <span>Recent Activity</span>
+        <span>Help</span>
+        <span>+ New tab</span>
+        <span>Jennifer Esterheld</span>
+      </div>
+      <div class="avatar" aria-label="Jennifer Esterheld">JE</div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <button class="back" aria-label="Back">&lsaquo;</button>
+      <button class="tab active">Project</button>
+      <button class="tab">Document Request</button>
+      <button class="tab">Profile</button>
+      <button class="tab">Schedule</button>
+      <button class="tab">Audit Report</button>
+      <button class="tab">Close Project</button>
+    </nav>
+
+    <main class="workspace">
+      <section class="main" aria-label="Project workspace">
+        <div class="toolbar">
+          <div class="tool wide">Organization Hierarchy <span class="chevron" aria-hidden="true"></span></div>
+          <div class="tool wide">Project Browser <span class="chevron" aria-hidden="true"></span></div>
+          <div class="tool wide" title="TMAudit TeamStore">TMAudit TeamStore <span class="chevron" aria-hidden="true"></span></div>
+          <div class="tool compact hide-small">Add <span class="chevron" aria-hidden="true"></span></div>
+          <div class="tool compact hide-small">Edit <span class="chevron" aria-hidden="true"></span></div>
+          <div class="tool compact hide-small">Admin <span class="chevron" aria-hidden="true"></span></div>
+          <div class="tool compact hide-small">Actions <span class="chevron" aria-hidden="true"></span></div>
+          <button class="assistant-launch" id="openAssistant"><span class="ai-sparkle" aria-hidden="true"></span>AI Assistant</button>
+          <span class="mini-link">Recycle Bin</span>
+          <span class="mini-link">Excel</span>
+          <span class="mini-link">Time Tracking</span>
+          <span class="mini-link">Filter</span>
+          <button class="save-btn">Save</button>
+        </div>
+
+        <div class="grid-wrap">
+          <table class="project-grid" aria-label="Audit project grid">
+            <thead>
+              <tr>
+                <th class="title-col">Title</th>
+                <th class="small-col"></th>
+                <th class="medium-col">State</th>
+                <th class="medium-col">Document</th>
+                <th class="medium-col">Test Manager</th>
+                <th class="medium-col">Tester</th>
+                <th class="medium-col">Due Date</th>
+                <th class="medium-col">Test Reviewer</th>
+                <th class="medium-col">Review Due Date</th>
+                <th class="small-col">Test Res...</th>
+                <th class="medium-col">ProcedureScore...</th>
+              </tr>
+            </thead>
+            <tbody id="gridRows">
+              <tr>
+                <td><div class="tree-cell"><span style="width:14px"></span><span class="folder"></span><span>01: Arabic - Translation...</span></div></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+              </tr>
+              <tr class="row-selected">
+                <td><div class="tree-cell"><span class="caret"></span><span class="traffic"></span><span>Corporate Account...</span><span class="triangle-drop"></span></div></td>
+                <td></td><td></td><td></td><td><div class="people"><span></span></div></td><td><div class="people"><span></span></div></td><td></td><td><div class="people"><span></span></div></td><td></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:36px"><span class="caret"></span><span class="risk-icon" aria-hidden="true"></span><span>Risk with I...</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:60px"><span class="caret right"></span><span class="shield green">&#10003;</span><span>Contro...</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:82px"><span class="shield green">&#10003;</span><span>New</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:36px"><span class="caret right"></span><span class="risk-icon" aria-hidden="true"></span><span>Risk with i...</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:60px"><span class="risk-icon" aria-hidden="true"></span><span>Rahul risk ...</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:60px"><span class="risk-icon" aria-hidden="true"></span><span>New</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr class="row-focus">
+                <td><div class="tree-cell" style="padding-left:60px"><span class="risk-icon" aria-hidden="true"></span><span>New</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:60px"><span class="shield green">&#10003;</span><span>Control 1</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:60px"><span class="shield green">&#10003;</span><span>Control 2</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+              <tr>
+                <td><div class="tree-cell" style="padding-left:60px"><span class="shield green">&#10003;</span><span>Control 3</span><span class="triangle-drop"></span></div></td>
+                <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="mask" aria-hidden="true"></div>
+
+      <aside class="assistant-panel" aria-label="AI Assistant suggestions">
+        <div class="panel-header">
+          <div class="panel-title">AI Assistant</div>
+          <button class="close-panel" id="closeAssistant" aria-label="Close AI Assistant"></button>
+        </div>
+        <div class="panel-body">
+          <div class="assistant-top">
+            <div class="heading-block">
+              <h1>Risk &amp; Control Suggestions</h1>
+              <div class="generated" id="generatedText">Generated 5/27/2026 @ 10:15 AM GMT+5:30</div>
+            </div>
+            <div class="panel-actions">
+              <button class="panel-action" id="regenerate"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.35 5.65"></path><path d="M20 4v7h-7"></path></svg>Regenerate</button>
+              <button class="panel-action" id="download"><span class="download-icon" aria-hidden="true"></span>Download</button>
+            </div>
+          </div>
+
+          <div class="source-bar">
+            <label id="sourceLabel">Suggestion Source</label>
+            <div class="select-shell">
+              <button class="source-button" id="sourceButton" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sourceLabel sourceValue"><span id="sourceValue">All</span><span class="chevron" aria-hidden="true"></span></button>
+              <div class="menu" id="sourceMenu" role="listbox" aria-label="Suggestion Source"></div>
+            </div>
+            <span class="result-count" id="resultCount"></span>
+          </div>
+
+          <div class="suggestions" id="suggestions"></div>
+        </div>
+      </aside>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="details-modal" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+        <div class="dialog">
+          <div class="dialog-header">
+            <span class="risk-icon" aria-hidden="true"></span>
+            <h2 id="detailsTitle"></h2>
+            <button class="close-panel" id="closeDetails" aria-label="Close details"></button>
+          </div>
+          <div class="dialog-body" id="detailsBody"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const sources = [
+      "All",
+      "Historical Data",
+      "TMAudit TeamStore",
+      "TMRC TeamStore",
+      "AI Domain Knowledge"
+    ];
+
+    const suggestions = [
+      {
+        id: "tmrc-vendor-master",
+        source: "TMRC TeamStore",
+        title: "Vendor master setup or changes may be approved without sufficient audit evidence",
+        description: "Vendor records may be created or modified without independent validation of tax details, bank information, ownership, and change approvals. This can enable fictitious vendors, duplicate payments, and unauthorized disbursements.",
+        rationale: "The project profile points to AP translation and vendor processing activity. TMRC TeamStore content is weighted higher because it maps directly to vendor onboarding, master data governance, and audit evidence requirements.",
+        controls: [
+          "Require independent approval for new vendors and bank detail changes before activation.",
+          "Compare vendor tax ID, bank account, address, and ownership fields against approved support.",
+          "Review exception reports for same bank account, same address, inactive vendors, and emergency vendor creation."
+        ]
+      },
+      {
+        id: "tmrc-sod",
+        source: "TMRC TeamStore",
+        title: "Segregation of duties conflicts in vendor maintenance and payment release may not be monitored",
+        description: "Users with access to both vendor master data and payment execution can create or alter vendor records and release payments without detective review, increasing fraud and management override risk.",
+        rationale: "The current audit area includes AP controls. The TMRC TeamStore match adds a practical auditor lens by linking access combinations to specific evidence requests and exception testing.",
+        controls: [
+          "Run a user access conflict report for vendor maintenance, invoice entry, payment proposal, and payment release.",
+          "Validate privileged access approvals and periodic recertification sign-offs.",
+          "Sample transactions performed by conflicting users and inspect compensating management review."
+        ]
+      },
+      {
+        id: "tmrc-journal",
+        source: "TMRC TeamStore",
+        title: "Manual translation or reclassification entries may be posted without independent review",
+        description: "Manual journal entries related to translation adjustments, intercompany balances, or account reclassifications may not include preparer review, approver evidence, and complete support.",
+        rationale: "The project name references translations. TMRC TeamStore suggestions focus the auditor on judgmental posting activity and the evidence needed to conclude on review precision.",
+        controls: [
+          "Require preparer and reviewer sign-off for manual entries above defined thresholds.",
+          "Match entry support to approved translation rates, account mapping, and business rationale.",
+          "Investigate late, round-dollar, recurring, or self-approved manual entries."
+        ]
+      },
+      {
+        id: "domain-payments",
+        source: "AI Domain Knowledge",
+        title: "Payments may be processed without adequate authorization or supporting documentation",
+        description: "Invoices and other AP disbursements, including refunds, fees, and intercompany payment requests, may be paid without documented approval, valid business purpose, or evidence that goods or services were properly received.",
+        rationale: "This is a standard AP risk pattern inferred from the project scope and the selected Corporate Account area.",
+        controls: [
+          "Test a sample of disbursements for invoice, approval, PO or receipt evidence, and payment release support.",
+          "Inspect workflow approval rules for threshold and delegation settings.",
+          "Review bypasses and emergency payments for after-the-fact approval."
+        ]
+      },
+      {
+        id: "historical-duplicate",
+        source: "Historical Data",
+        title: "Duplicate, erroneous, or fictitious payments may not be detected",
+        description: "AP may not have effective preventive or detective controls to identify duplicate invoices, duplicate payment runs, duplicate reimbursements, or payments to invalid vendors across ACH, wire, check, and card processing.",
+        rationale: "Historical audit data shows repeated duplicate payment findings in similar AP processes.",
+        controls: [
+          "Run duplicate analytics using vendor, invoice number, amount, payment date, and bank account.",
+          "Review blocked and released duplicate payment exceptions.",
+          "Trace recovered duplicate payments to root-cause remediation."
+        ]
+      },
+      {
+        id: "teamstore-intercompany",
+        source: "TMAudit TeamStore",
+        title: "Intercompany activity may not be properly eliminated, resulting in inaccurate reporting",
+        description: "Intercompany receivables, payables, revenue, expense, or profit in inventory may not be fully identified, reconciled, and eliminated during consolidation close.",
+        rationale: "The renamed TMAudit TeamStore retains existing reusable audit library content while making the source name clearer to auditors.",
+        controls: [
+          "Reconcile intercompany balances by counterparty and investigate unmatched items.",
+          "Review consolidation elimination entries for completeness and reviewer approval.",
+          "Agree material differences to settlement plans or documented explanations."
+        ]
+      },
+      {
+        id: "domain-volume",
+        source: "AI Domain Knowledge",
+        title: "Increasing transaction volume may strain AP controls and processing capacity",
+        description: "Higher invoice and payment volume may increase workload beyond staffing, review capacity, or control design. This can lead to processing backlogs, delayed approvals, duplicate payments, and reduced oversight.",
+        rationale: "The AI model identifies capacity pressure as a common driver of control breakdowns in transactional audit areas.",
+        controls: [
+          "Compare transaction volume trends to staffing, exception rates, and aging of approvals.",
+          "Inspect escalation logs and backlog reports for unresolved payment items.",
+          "Assess whether sampling should be increased in high-volume or high-exception periods."
+        ]
+      }
+    ];
+
+    const app = document.getElementById("app");
+    const openAssistant = document.getElementById("openAssistant");
+    const closeAssistant = document.getElementById("closeAssistant");
+    const sourceButton = document.getElementById("sourceButton");
+    const sourceValue = document.getElementById("sourceValue");
+    const sourceMenu = document.getElementById("sourceMenu");
+    const suggestionsEl = document.getElementById("suggestions");
+    const resultCount = document.getElementById("resultCount");
+    const generatedText = document.getElementById("generatedText");
+    const toast = document.getElementById("toast");
+    const gridRows = document.getElementById("gridRows");
+    const detailsModal = document.getElementById("detailsModal");
+    const detailsTitle = document.getElementById("detailsTitle");
+    const detailsBody = document.getElementById("detailsBody");
+    const closeDetails = document.getElementById("closeDetails");
+
+    let activeSource = "All";
+    const addedIds = new Set();
+
+    function setPanel(open) {
+      app.classList.toggle("panel-open", open);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    function buildMenu() {
+      sourceMenu.innerHTML = "";
+      sources.forEach((source) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.role = "option";
+        item.textContent = source;
+        item.className = source === activeSource ? "active" : "";
+        item.setAttribute("aria-selected", String(source === activeSource));
+        item.addEventListener("click", () => {
+          activeSource = source;
+          sourceValue.textContent = source;
+          sourceButton.setAttribute("aria-expanded", "false");
+          sourceMenu.classList.remove("open");
+          buildMenu();
+          renderSuggestions();
+        });
+        sourceMenu.appendChild(item);
+      });
+    }
+
+    function filteredSuggestions() {
+      if (activeSource === "All") {
+        const sourceSequence = ["TMRC TeamStore", "TMAudit TeamStore", "Historical Data", "AI Domain Knowledge"];
+        const firstMatchBySource = sourceSequence
+          .map((source) => suggestions.find((item) => item.source === source))
+          .filter(Boolean);
+        const remaining = suggestions.filter((item) => !firstMatchBySource.includes(item));
+        return [...firstMatchBySource, ...remaining];
+      }
+      return suggestions.filter((item) => item.source === activeSource);
+    }
+
+    function renderSuggestions() {
+      const items = filteredSuggestions();
+      suggestionsEl.innerHTML = "";
+      resultCount.textContent = `${items.length} suggestion${items.length === 1 ? "" : "s"}`;
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No suggestions found for this source.";
+        suggestionsEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = `card${addedIds.has(item.id) ? " added" : ""}`;
+        card.innerHTML = `
+          <div class="card-head">
+            <span class="risk-icon" aria-hidden="true"></span>
+            <div class="risk-title">${item.title}</div>
+          </div>
+          <button class="add-btn${addedIds.has(item.id) ? " added" : ""}" data-action="add">${addedIds.has(item.id) ? "Added" : "+ Add"}</button>
+          <p class="description">${item.description}</p>
+          <div class="source-row"><span class="source-icon" aria-hidden="true"></span><span>Source: ${item.source}</span></div>
+          <div class="card-links">
+            <button type="button" data-action="details">View Full Details</button>
+            <span class="link-divider"></span>
+            <button type="button" data-action="rationale"><span class="ai-sparkle" aria-hidden="true"></span>AI Rationale</button>
+          </div>
+          <div class="rationale">${item.rationale}</div>
+        `;
+
+        card.querySelector('[data-action="add"]').addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (!addedIds.has(item.id)) {
+            addedIds.add(item.id);
+            addGridRows(item);
+            showToast(`Added "${item.title}" from ${item.source} to the audit project.`);
+            renderSuggestions();
+          }
+        });
+
+        card.querySelector('[data-action="rationale"]').addEventListener("click", () => {
+          card.querySelector(".rationale").classList.toggle("open");
+        });
+
+        card.querySelector('[data-action="details"]').addEventListener("click", () => {
+          showDetails(item);
+        });
+
+        suggestionsEl.appendChild(card);
+      });
+    }
+
+    function addGridRows(item) {
+      const riskRow = document.createElement("tr");
+      riskRow.className = "row-focus";
+      riskRow.innerHTML = `
+        <td><div class="tree-cell" style="padding-left:36px"><span class="caret right"></span><span class="risk-icon" aria-hidden="true"></span><span>${shorten(item.title, 21)}</span><span class="triangle-drop"></span></div></td>
+        <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+      `;
+      const controlRow = document.createElement("tr");
+      controlRow.innerHTML = `
+        <td><div class="tree-cell" style="padding-left:60px"><span class="shield green">&#10003;</span><span>${shorten(item.controls[0], 22)}</span><span class="triangle-drop"></span></div></td>
+        <td></td><td><div class="state-cell"><span class="triangle-drop"></span><span>Not Start...</span></div></td><td></td><td></td><td></td><td><div class="calendar"></div></td><td></td><td><div class="calendar"></div></td><td></td><td></td>
+      `;
+      gridRows.appendChild(riskRow);
+      gridRows.appendChild(controlRow);
+    }
+
+    function shorten(text, max) {
+      return text.length > max ? `${text.slice(0, max - 3)}...` : text;
+    }
+
+    function showDetails(item) {
+      detailsTitle.textContent = item.title;
+      detailsBody.innerHTML = `
+        <div class="detail-block">
+          <h3>Source</h3>
+          <p>${item.source}</p>
+        </div>
+        <div class="detail-block">
+          <h3>Risk summary</h3>
+          <p>${item.description}</p>
+        </div>
+        <div class="detail-block">
+          <h3>Suggested audit controls</h3>
+          <ul class="control-list">
+            ${item.controls.map((control) => `<li>${control}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="detail-block">
+          <h3>AI rationale</h3>
+          <p>${item.rationale}</p>
+        </div>
+      `;
+      detailsModal.classList.add("open");
+    }
+
+    function updateGeneratedTime() {
+      generatedText.textContent = "Generated 5/27/2026 @ 10:15 AM GMT+5:30";
+      showToast("Suggestions regenerated with TMRC TeamStore ranked first for audit relevance.");
+      renderSuggestions();
+    }
+
+    function downloadSuggestions() {
+      const payload = filteredSuggestions().map(({ id, source, title, description, controls }) => ({
+        id,
+        source,
+        title,
+        description,
+        suggestedControls: controls
+      }));
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "tmrc-teamstore-suggestions.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded the currently filtered suggestions.");
+    }
+
+    openAssistant.addEventListener("click", () => setPanel(true));
+    closeAssistant.addEventListener("click", () => setPanel(false));
+
+    sourceButton.addEventListener("click", () => {
+      const isOpen = sourceMenu.classList.toggle("open");
+      sourceButton.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.getElementById("regenerate").addEventListener("click", updateGeneratedTime);
+    document.getElementById("download").addEventListener("click", downloadSuggestions);
+    closeDetails.addEventListener("click", () => detailsModal.classList.remove("open"));
+    detailsModal.addEventListener("click", (event) => {
+      if (event.target === detailsModal) {
+        detailsModal.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!sourceButton.contains(event.target) && !sourceMenu.contains(event.target)) {
+        sourceMenu.classList.remove("open");
+        sourceButton.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        sourceMenu.classList.remove("open");
+        sourceButton.setAttribute("aria-expanded", "false");
+        detailsModal.classList.remove("open");
+      }
+    });
+
+    buildMenu();
+    renderSuggestions();
+  </script>
+</body>
+</html>
