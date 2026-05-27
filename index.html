@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TeamMate AI Assistant TMRC Prototype</title>
+  <title>TeamMate Expert AI Prototype</title>
   <style>
     :root {
       --blue: #0078d4;
@@ -968,33 +968,11 @@
     }
 
     .source-icon {
-      width: 18px;
-      height: 18px;
-      border: 1.8px solid #444;
-      border-radius: 3px 3px 6px 6px;
-      position: relative;
-      flex: 0 0 auto;
-    }
-
-    .source-icon::before,
-    .source-icon::after {
-      content: "";
-      position: absolute;
-      top: 12px;
-      width: 5px;
-      height: 7px;
-      border: 1.5px solid #444;
-      border-top: 0;
-      border-radius: 0 0 4px 4px;
-      background: #fff;
-    }
-
-    .source-icon::before {
-      left: -4px;
-    }
-
-    .source-icon::after {
-      right: -4px;
+      width: 19px;
+      height: 19px;
+      flex: 0 0 19px;
+      background: center / 19px 19px no-repeat url("data:image/svg+xml,%3Csvg width='19' height='19' viewBox='0 0 19 19' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.2 13.3V8.5c0-3 2.3-5.4 5.4-5.4h.7c3 0 5.4 2.4 5.4 5.4v4.1' stroke='%23444444' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4.3 9.6H3.7c-.8 0-1.4.6-1.4 1.4v1.5c0 .8.6 1.4 1.4 1.4h1.7V9.6Z' stroke='%23444444' stroke-width='1.35' stroke-linejoin='round'/%3E%3Cpath d='M15.5 9.6h.1c.8 0 1.4.6 1.4 1.4v.9c0 .8-.6 1.4-1.4 1.4h-1.4' stroke='%23444444' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M6.9 7.8h1.8M6.9 10.1h3.2M11.9 7.8h.1M9.7 14.6h2.1' stroke='%23444444' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E");
+      transform: translateY(1px);
     }
 
     .card-links {
@@ -1222,7 +1200,7 @@
           <div class="tool compact hide-small">Edit <span class="chevron" aria-hidden="true"></span></div>
           <div class="tool compact hide-small">Admin <span class="chevron" aria-hidden="true"></span></div>
           <div class="tool compact hide-small">Actions <span class="chevron" aria-hidden="true"></span></div>
-          <button class="assistant-launch" id="openAssistant"><span class="ai-sparkle" aria-hidden="true"></span>AI Assistant</button>
+          <button class="assistant-launch" id="openAssistant"><span class="ai-sparkle" aria-hidden="true"></span>Expert AI</button>
           <span class="mini-link">Recycle Bin</span>
           <span class="mini-link">Excel</span>
           <span class="mini-link">Time Tracking</span>
@@ -1303,10 +1281,10 @@
 
       <div class="mask" aria-hidden="true"></div>
 
-      <aside class="assistant-panel" aria-label="AI Assistant suggestions">
+      <aside class="assistant-panel" aria-label="Expert AI suggestions">
         <div class="panel-header">
-          <div class="panel-title">AI Assistant</div>
-          <button class="close-panel" id="closeAssistant" aria-label="Close AI Assistant"></button>
+          <div class="panel-title">Expert AI</div>
+          <button class="close-panel" id="closeAssistant" aria-label="Close Expert AI"></button>
         </div>
         <div class="panel-body">
           <div class="assistant-top">
@@ -1353,17 +1331,17 @@
       "All",
       "Historical Data",
       "TMAudit TeamStore",
-      "TMRC TeamStore",
+      "TeamMate R&C Cabinet",
       "AI Domain Knowledge"
     ];
 
     const suggestions = [
       {
         id: "tmrc-vendor-master",
-        source: "TMRC TeamStore",
+        source: "TeamMate R&C Cabinet",
         title: "Vendor master setup or changes may be approved without sufficient audit evidence",
         description: "Vendor records may be created or modified without independent validation of tax details, bank information, ownership, and change approvals. This can enable fictitious vendors, duplicate payments, and unauthorized disbursements.",
-        rationale: "The project profile points to AP translation and vendor processing activity. TMRC TeamStore content is weighted higher because it maps directly to vendor onboarding, master data governance, and audit evidence requirements.",
+        rationale: "The project profile points to AP translation and vendor processing activity. TeamMate R&C Cabinet content is weighted higher because it maps directly to vendor onboarding, master data governance, and audit evidence requirements.",
         controls: [
           "Require independent approval for new vendors and bank detail changes before activation.",
           "Compare vendor tax ID, bank account, address, and ownership fields against approved support.",
@@ -1372,10 +1350,10 @@
       },
       {
         id: "tmrc-sod",
-        source: "TMRC TeamStore",
+        source: "TeamMate R&C Cabinet",
         title: "Segregation of duties conflicts in vendor maintenance and payment release may not be monitored",
         description: "Users with access to both vendor master data and payment execution can create or alter vendor records and release payments without detective review, increasing fraud and management override risk.",
-        rationale: "The current audit area includes AP controls. The TMRC TeamStore match adds a practical auditor lens by linking access combinations to specific evidence requests and exception testing.",
+        rationale: "The current audit area includes AP controls. The TeamMate R&C Cabinet match adds a practical auditor lens by linking access combinations to specific evidence requests and exception testing.",
         controls: [
           "Run a user access conflict report for vendor maintenance, invoice entry, payment proposal, and payment release.",
           "Validate privileged access approvals and periodic recertification sign-offs.",
@@ -1384,10 +1362,10 @@
       },
       {
         id: "tmrc-journal",
-        source: "TMRC TeamStore",
+        source: "TeamMate R&C Cabinet",
         title: "Manual translation or reclassification entries may be posted without independent review",
         description: "Manual journal entries related to translation adjustments, intercompany balances, or account reclassifications may not include preparer review, approver evidence, and complete support.",
-        rationale: "The project name references translations. TMRC TeamStore suggestions focus the auditor on judgmental posting activity and the evidence needed to conclude on review precision.",
+        rationale: "The project name references translations. TeamMate R&C Cabinet suggestions focus the auditor on judgmental posting activity and the evidence needed to conclude on review precision.",
         controls: [
           "Require preparer and reviewer sign-off for manual entries above defined thresholds.",
           "Match entry support to approved translation rates, account mapping, and business rationale.",
@@ -1499,7 +1477,7 @@
 
     function filteredSuggestions() {
       if (activeSource === "All") {
-        const sourceSequence = ["TMRC TeamStore", "TMAudit TeamStore", "Historical Data", "AI Domain Knowledge"];
+        const sourceSequence = ["TeamMate R&C Cabinet", "TMAudit TeamStore", "Historical Data", "AI Domain Knowledge"];
         const firstMatchBySource = sourceSequence
           .map((source) => suggestions.find((item) => item.source === source))
           .filter(Boolean);
@@ -1610,7 +1588,7 @@
 
     function updateGeneratedTime() {
       generatedText.textContent = "Generated 5/27/2026 @ 10:15 AM GMT+5:30";
-      showToast("Suggestions regenerated with TMRC TeamStore ranked first for audit relevance.");
+      showToast("Suggestions regenerated with TeamMate R&C Cabinet ranked first for audit relevance.");
       renderSuggestions();
     }
 
@@ -1626,7 +1604,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "tmrc-teamstore-suggestions.json";
+      link.download = "teammate-rc-cabinet-suggestions.json";
       link.click();
       URL.revokeObjectURL(url);
       showToast("Downloaded the currently filtered suggestions.");
